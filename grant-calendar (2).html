@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grant Calendar 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e2ddd6;
+    --text: #1a1916;
+    --muted: #8a8680;
+    --accent-corp: #a8743a;
+    --accent-govt: #2e6fa8;
+    --accent-rolling: #2e8a55;
+    --accent-soon: #c05c2e;
+    --tag-corp: rgba(168,116,58,0.08);
+    --tag-govt: rgba(46,111,168,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 48px 32px 80px;
+  }
+
+  /* Header */
+  .header {
+    max-width: 1400px;
+    margin: 0 auto 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    border-bottom: 2px solid var(--text);
+    padding-bottom: 28px;
+  }
+
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  .header-left p {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-top: 6px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    max-width: 1400px;
+    margin: 0 auto 32px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.74rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .filter-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: #c5bfb8;
+  }
+
+  .filter-btn.active.all    { border-color: var(--text); color: var(--text); background: var(--surface2); }
+  .filter-btn.active.corp   { border-color: var(--accent-corp); color: var(--accent-corp); background: var(--tag-corp); }
+  .filter-btn.active.govt   { border-color: var(--accent-govt); color: var(--accent-govt); background: var(--tag-govt); }
+  .filter-btn.active.rolling{ border-color: var(--accent-rolling); color: var(--accent-rolling); background: rgba(46,138,85,0.07); }
+
+  /* ── HORIZONTAL CALENDAR ── */
+  .calendar-outer {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .calendar-scroll {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 16px;
+    align-items: flex-start;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .calendar-scroll::-webkit-scrollbar { height: 5px; }
+  .calendar-scroll::-webkit-scrollbar-track { background: transparent; }
+  .calendar-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .month-col {
+    flex: 0 0 320px;
+    min-width: 320px;
+    border-right: 1px solid var(--border);
+    padding: 0 20px 24px 0;
+    margin-right: 20px;
+  }
+
+  .month-col:last-child {
+    border-right: none;
+    margin-right: 0;
+  }
+
+  .month-label {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .month-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .month-year {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .month-tag {
+    margin-left: auto;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .grants-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Grant Card */
+  .grant-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+
+  .grant-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    border-color: #c5bfb8;
+  }
+
+  .grant-card.open-soon {
+    border-color: rgba(192,92,46,0.35);
+    background: #fffaf7;
+  }
+
+  .grant-card.rolling {
+    border-color: rgba(46,138,85,0.3);
+    background: #f7fcf9;
+  }
+
+  .card-accent { height: 3px; width: 100%; }
+  .card-accent.corporate    { background: linear-gradient(90deg, var(--accent-corp), transparent); }
+  .card-accent.government   { background: linear-gradient(90deg, var(--accent-govt), transparent); }
+  .card-accent.rolling-type { background: linear-gradient(90deg, var(--accent-rolling), transparent); }
+
+  .card-header {
+    padding: 14px 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .org-name {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .type-badge {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .type-badge.corporate {
+    background: var(--tag-corp);
+    color: var(--accent-corp);
+    border: 1px solid rgba(168,116,58,0.2);
+  }
+
+  .type-badge.government {
+    background: var(--tag-govt);
+    color: var(--accent-govt);
+    border: 1px solid rgba(46,111,168,0.2);
+  }
+
+  .grant-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 12px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .meta-item svg { width: 11px; height: 11px; opacity: 0.55; flex-shrink: 0; }
+
+  .amount-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent-corp);
+    background: var(--tag-corp);
+    border: 1px solid rgba(168,116,58,0.15);
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-left: auto;
+  }
+
+  .status-pill {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .status-pill.open    { background: rgba(46,138,85,0.1); color: var(--accent-rolling); border: 1px solid rgba(46,138,85,0.2); }
+  .status-pill.soon    { background: rgba(192,92,46,0.1); color: var(--accent-soon); border: 1px solid rgba(192,92,46,0.2); }
+  .status-pill.rolling { background: rgba(46,138,85,0.1); color: var(--accent-rolling); border: 1px solid rgba(46,138,85,0.2); }
+
+  .expand-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    border-top: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .expand-toggle:hover { background: var(--surface2); color: var(--text); }
+
+  .chevron { transition: transform 0.25s ease; width: 13px; height: 13px; }
+  .grant-card.expanded .chevron { transform: rotate(180deg); }
+
+  .expanded-content { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+  .grant-card.expanded .expanded-content { max-height: 1000px; }
+
+  .expanded-inner {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--surface2);
+  }
+
+  .exp-section h4 {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .exp-section p, .exp-section ul {
+    font-size: 0.8rem;
+    color: #4a4742;
+    line-height: 1.6;
+  }
+
+  .exp-section ul { padding-left: 14px; }
+  .exp-section ul li { margin-bottom: 3px; }
+
+  .exp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    color: var(--accent-corp);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 5px 12px;
+    border: 1px solid rgba(168,116,58,0.3);
+    border-radius: 7px;
+    transition: background 0.15s;
+    background: var(--surface);
+  }
+
+  .exp-link:hover { background: var(--tag-corp); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Grant Calendar 2026</h1>
+    <p>Open &amp; upcoming opportunities — Corporate &amp; Government</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-corp)"></div>Corporate</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-govt)"></div>Government</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-rolling)"></div>Rolling / Open</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent-soon)"></div>Opening Soon</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active all"  onclick="filterGrants('all',this)">All Grants</button>
+  <button class="filter-btn corp"        onclick="filterGrants('corporate',this)">Corporate</button>
+  <button class="filter-btn govt"        onclick="filterGrants('government',this)">Government</button>
+  <button class="filter-btn rolling"     onclick="filterGrants('rolling',this)">Rolling / Ongoing</button>
+</div>
+
+<div class="calendar-outer">
+  <div class="calendar-scroll" id="calendarScroll">
+
+    <!-- ── APRIL 2026 ── -->
+    <div class="month-col" id="month-april">
+      <div class="month-label">
+        <span class="month-name">April</span>
+        <span class="month-year">2026</span>
+        <span class="month-tag">Closes this month</span>
+      </div>
+      <div class="grants-stack">
+
+        <div class="grant-card" data-type="corporate" onclick="toggleCard(this)">
+          <div class="card-accent corporate"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Aurizon</div><span class="type-badge corporate">Corporate</span></div>
+            <div class="grant-name">Community Giving Fund</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Closes 24 Apr</div>
+            <span class="amount-pill">$1,000–$20,000</span>
+            <span class="status-pill open">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Aurizon, working with Good2Give, provides cash grants for charitable initiatives improving health and wellbeing, community safety, environment, and education in communities where Aurizon operates. Successful applicants must spend grant funds within 12 months of receipt.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Non-profit organisations with approved DGR status (Item 1) from the ATO</li><li>Projects must fit within health & wellbeing, community safety, environment, or education</li><li>Projects must be in areas where Aurizon operates</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Open: 16 Mar 2026 · Closes: 24 Apr 2026</p></div>
+          </div></div>
+        </div>
+
+        <div class="grant-card" data-type="corporate" onclick="toggleCard(this)">
+          <div class="card-accent corporate"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Bank Australia</div><span class="type-badge corporate">Corporate</span></div>
+            <div class="grant-name">Community Customer Grants</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Closes 23 Apr</div>
+            <span class="amount-pill">Up to $25,000</span>
+            <span class="status-pill open">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Supports projects with positive impact across: climate action, nature and biodiversity, affordable housing, First Nations recognition, refugees, just economy, education, family violence, animal welfare, and LGBTIQ+/gender/disability inclusion.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Organisation (NFP, community, school, volunteer, social enterprise) with an ABN</li><li>Must hold a Bank Australia or Qudos Bank account from 30 Jun 2025 or earlier</li><li>Ineligible: religious, political, or commercial organisations</li><li>Ineligible if received grants in both 2024 and 2025</li><li>Activity must occur in Australia: 1 Jul 2026 – 30 Jun 2027</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Open: 12 Mar 2026 · Closes: 23 Apr 2026</p></div>
+          </div></div>
+        </div>
+
+        <div class="grant-card" data-type="corporate" onclick="toggleCard(this)">
+          <div class="card-accent corporate"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Equity Trustees</div><span class="type-badge corporate">Corporate</span></div>
+            <div class="grant-name">Toyota Community Trust</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Closes 24 Apr</div>
+            <span class="amount-pill">Up to $100,000</span>
+            <span class="status-pill open">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Encourages young Australians to pursue STEM careers. Proposals must address equity in STEM tackling barriers related to low socio-economic status, First Nations communities, disability, rural isolation, or gender. Aims to increase STEM student retention and improve school-to-STEM transitions. Activities must be completed by December 2027.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Must be located in Australia (commercial entities eligible)</li><li>Schools are NOT eligible</li><li>Previous Toyota Community Trust recipients are not eligible</li><li>Cannot fund fundraising, capital works, international travel, or core operating costs</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Open: 16 Mar 2026 · Closes: 24 Apr 2026</p></div>
+          </div></div>
+        </div>
+
+        <div class="grant-card" data-type="government" onclick="toggleCard(this)">
+          <div class="card-accent government"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Brisbane City Council</div><span class="type-badge government">Government</span></div>
+            <div class="grant-name">Lord Mayor's Community Fund</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Opens 22 Apr</div>
+            <span class="amount-pill">$250–$10,000</span>
+            <span class="status-pill open">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>A councillor discretionary funding program. Each councillor and the Lord Mayor allocates funds to local projects contributing to the Brisbane Vision — making Brisbane friendly and safe, active and healthy, clean and green, and vibrant and creative.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Project must take place in Brisbane LGA within the relevant ward boundary</li><li>Must contribute to Brisbane Vision 2031 themes</li><li>Project not yet commenced; must be implemented within 12 months</li><li>Cannot be used for ongoing operational funding</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Open: 22 Apr 2026 · Closes: 12 Jun 2026</p></div>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── MAY 2026 ── -->
+    <div class="month-col" id="month-may">
+      <div class="month-label">
+        <span class="month-name">May</span>
+        <span class="month-year">2026</span>
+        <span class="month-tag">Closes this month</span>
+      </div>
+      <div class="grants-stack">
+
+        <div class="grant-card" data-type="corporate" onclick="toggleCard(this)">
+          <div class="card-accent corporate"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Transurban</div><span class="type-badge corporate">Corporate</span></div>
+            <div class="grant-name">Community Grants Program</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Closes 5 May</div>
+            <span class="amount-pill">Up to $10,000</span>
+            <span class="status-pill open">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Focused on frontline organisations providing emergency relief. Projects delivered in eligible areas within Greater Melbourne, Sydney, and Brisbane. A minimum of one grant per state is dedicated to a First Nations organisation.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Not-for-profit, incorporated organisation registered with ACNC</li><li>Must hold DGR status or be registered with ACNC</li><li>Projects within approved LGAs in NSW, QLD, or VIC</li><li>Must hold Public Liability Insurance of minimum $20,000,000</li><li>Must demonstrate financial viability; no pending acquittals with Transurban</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Open: 7 Apr 2026 · Closes: 5 May 2026</p></div>
+          </div></div>
+        </div>
+
+        <div class="grant-card" data-type="corporate" onclick="toggleCard(this)">
+          <div class="card-accent corporate"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Lendlease Foundation</div><span class="type-badge corporate">Corporate</span></div>
+            <div class="grant-name">Community Grants 2026</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Closes 1 May</div>
+            <span class="amount-pill">$10,000</span>
+            <span class="status-pill open">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>2026 theme funds organisations providing skilling, training, education, and employment to people with disabilities. 10 grants of $10,000 available nationally. Must be delivered within 12 months; acquittal due June 2027.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Not-for-profit with DGR Item 1 or TCC status and/or ACNC registration</li><li>Must provide skilling, training, education, or employment to people with disability</li><li>Cannot already be a Lendlease Foundation Shared Value Partner</li><li>Targeting small-medium enterprises (≤300 employees, ≤$100M turnover)</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Open: 1 Apr 2026 · Closes: 1 May 2026</p></div>
+            <a href="https://foundation.smartygrants.com.au/2026Lendleasefoundation" target="_blank" class="exp-link" onclick="event.stopPropagation()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Apply Now</a>
+          </div></div>
+        </div>
+
+        <div class="grant-card" data-type="government" onclick="toggleCard(this)">
+          <div class="card-accent government"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Brisbane City Council</div><span class="type-badge government">Government</span></div>
+            <div class="grant-name">Community Support Category</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Closes 11 May</div>
+            <span class="amount-pill">Up to $10,000</span>
+            <span class="status-pill open">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Funds projects that respond to local community needs, improve community facilities, and build organisational capacity. Supports facility maintenance, governance improvements, operational equipment, and community activities.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Project supports community facility maintenance, improvement or governance sustainability</li><li>Demonstrates grant use for community benefit within the Brisbane LGA</li><li>Must meet all acquittal conditions of previous Council grants</li><li>Public liability insurance minimum $20 million required</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Open: 23 Mar 2026 · Closes: 11 May 2026</p></div>
+          </div></div>
+        </div>
+
+        <div class="grant-card" data-type="government" onclick="toggleCard(this)">
+          <div class="card-accent government"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">QLD Dept. Trade &amp; Employment</div><span class="type-badge government">Government</span></div>
+            <div class="grant-name">Skilling Queenslanders for Work</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Closes 7 May</div>
+            <span class="amount-pill">Up to $10M pool</span>
+            <span class="status-pill open">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Funds not-for-profits to deliver tailored support and nationally recognised training (up to Certificate III) for disadvantaged Queensland job seekers. First Start sub-program provides wage subsidies up to $2.4M for CBOs to employ disadvantaged job seekers in 12-month traineeships.</p></div>
+            <div class="exp-section"><h4>Target Participants</h4><ul><li>Young people including those from out-of-home care</li><li>Aboriginal and Torres Strait Islander peoples</li><li>People with disability &amp; mature-age job seekers</li><li>Women re-entering the workforce, veterans, CALD communities</li><li>Recently released prisoners</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Open: 16 Mar 2026 · Closes: 7 May 2026</p></div>
+            <a href="https://dtet.qld.gov.au/training/community-orgs/sqw/community-work-skills" target="_blank" class="exp-link" onclick="event.stopPropagation()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>View Grant</a>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── SEPTEMBER 2026 ── -->
+    <div class="month-col" id="month-sept">
+      <div class="month-label">
+        <span class="month-name">September</span>
+        <span class="month-year">2026</span>
+        <span class="month-tag">Opening Soon</span>
+      </div>
+      <div class="grants-stack">
+
+        <div class="grant-card open-soon" data-type="corporate" onclick="toggleCard(this)">
+          <div class="card-accent corporate"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">NAB Foundation</div><span class="type-badge corporate">Corporate</span></div>
+            <div class="grant-name">Community Grants</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Opens 17 Aug 2026</div>
+            <span class="amount-pill">Up to $25,000</span>
+            <span class="status-pill soon">Opening Soon</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Supports community-led projects across: training and planning (disaster preparedness), community recovery (post-disaster resilience), environment and wildlife (habitat restoration), and equipment and infrastructure. Runs twice a year.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Charities registered with the ACNC</li><li>Social enterprises or start-ups with social/environmental impact at core</li><li>Groups with ABN and charitable purpose</li><li>Local government or government-funded facilities with charitable programs</li></ul></div>
+            <div class="exp-section"><h4>Key Dates</h4><p>Opens: 17 Aug 2026 · Closes: 14 Sep 2026</p></div>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── ROLLING / ONGOING ── -->
+    <div class="month-col" id="month-rolling">
+      <div class="month-label">
+        <span class="month-name">Rolling</span>
+        <span class="month-year">Ongoing</span>
+        <span class="month-tag">No closing date</span>
+      </div>
+      <div class="grants-stack">
+
+        <div class="grant-card rolling" data-type="government" onclick="toggleCard(this)">
+          <div class="card-accent rolling-type"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Dept. Social Services / IIA</div><span class="type-badge government">Government</span></div>
+            <div class="grant-name">Social Enterprise Development Initiative (SEDI)</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>2026–2027 TBA</div>
+            <span class="amount-pill">Up to $120,000</span>
+            <span class="status-pill rolling">Open</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Federal initiative to grow social enterprises delivering services to disadvantaged Australians. Funds capability-building services: business planning, financial management, impact measurement, legal support, and investment readiness. New round confirmed for 2026–27 with $3.4M in extended funding.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Social enterprise or trading Indigenous owned/controlled organisation with defined social benefit</li><li>Must provide direct benefit to those experiencing entrenched disadvantage in Australia</li><li>Must derive trading revenue from sale of goods or services in a repeatable way</li><li>Up to 20% of grant can be used for internal costs</li><li>Grant value must not exceed the organisation's annual turnover</li></ul></div>
+            <a href="https://www.dss.gov.au/social-impact-investing/social-enterprise-development-initiative" target="_blank" class="exp-link" onclick="event.stopPropagation()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>View Program</a>
+          </div></div>
+        </div>
+
+        <div class="grant-card rolling" data-type="government" onclick="toggleCard(this)">
+          <div class="card-accent rolling-type"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Dept. Social Services (via IEA)</div><span class="type-badge government">Government</span></div>
+            <div class="grant-name">Inclusive Employment Australia Wage Subsidy</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Open at any time</div>
+            <span class="amount-pill">Up to $10,000/employee</span>
+            <span class="status-pill rolling">Rolling</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Replaced Disability Employment Services in November 2025. Pays employers up to $10,000 per new eligible employee with disability hired for at least 26 weeks. Can be claimed per hire and stacked across multiple new employees simultaneously. Subsidies arranged through an IEA provider prior to the employee starting.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Any Australian employer hiring through an Inclusive Employment Australia provider</li><li>Employee must be registered with an IEA provider and have a disability, illness, or injury</li><li>Job must be minimum 8 hours per week</li><li>Employment must be maintained for up to 26 weeks</li></ul></div>
+            <a href="https://www.jobaccess.gov.au/i-am-a-person-with-disability/find-out-about-support/subsidised-wages" target="_blank" class="exp-link" onclick="event.stopPropagation()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>View Program</a>
+          </div></div>
+        </div>
+
+        <div class="grant-card rolling" data-type="government" onclick="toggleCard(this)">
+          <div class="card-accent rolling-type"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">Australian Government / JobAccess</div><span class="type-badge government">Government</span></div>
+            <div class="grant-name">Employment Assistance Fund (EAF)</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Open at any time</div>
+            <span class="amount-pill">Up to $67,339/employee</span>
+            <span class="status-pill rolling">Rolling</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Reimburses employers and employees for workplace modifications, assistive technology, equipment, and specialist support services for employees with disability. Accessed on an ongoing, per-employee basis. Eligible costs include software accessibility tools, sensory workplace adjustments, specialised mental health training, and disability awareness training.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Person with disability must be an Australian citizen or permanent resident</li><li>Must be in a job expected to continue for 13+ weeks, working at least 8 hours/week</li><li>Must have an ongoing disability lasting or expected to last at least 2 years</li><li>Can be submitted by employer, employee, self-employed worker, or a DES/jobactive provider</li></ul></div>
+            <a href="https://business.gov.au" target="_blank" class="exp-link" onclick="event.stopPropagation()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>View on business.gov.au</a>
+          </div></div>
+        </div>
+
+        <div class="grant-card open-soon" data-type="government" onclick="toggleCard(this)">
+          <div class="card-accent government"></div>
+          <div class="card-header">
+            <div class="card-top"><div class="org-name">QLD Govt. Dept. Employment</div><span class="type-badge government">Government</span></div>
+            <div class="grant-name">Back to Work — Employer Incentive Payment</div>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Opening Soon</div>
+            <span class="amount-pill">Up to $15,000/employee</span>
+            <span class="status-pill soon">Opening Soon</span>
+          </div>
+          <button class="expand-toggle"><span>View Details</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="expanded-content"><div class="expanded-inner">
+            <div class="exp-section"><h4>About</h4><p>Milestone-based payments to employers who hire eligible unemployed Queenslanders from priority groups including people with disability and the long-term unemployed. Payments are made at 4, 26, and 52 weeks of employment.</p></div>
+            <div class="exp-section"><h4>Eligibility</h4><ul><li>Queensland-based employers (government bodies excluded)</li><li>Must hire an eligible unemployed job seeker from a priority cohort</li><li>Minimum hours requirements apply</li></ul></div>
+            <a href="https://www.business.qld.gov.au/running-business/employing/hiring-recruitment/back-to-work/about" target="_blank" class="exp-link" onclick="event.stopPropagation()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>View Program</a>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function toggleCard(card) {
+  const isExpanded = card.classList.contains('expanded');
+  card.classList.toggle('expanded', !isExpanded);
+  card.querySelector('.expand-toggle span').textContent = !isExpanded ? 'Hide Details' : 'View Details';
+}
+
+function filterGrants(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active','all','corp','govt','rolling'));
+  btn.classList.add('active');
+  if (type === 'corporate') btn.classList.add('corp');
+  else if (type === 'government') btn.classList.add('govt');
+  else if (type === 'rolling') btn.classList.add('rolling');
+  else btn.classList.add('all');
+
+  document.querySelectorAll('.grant-card').forEach(card => {
+    if (type === 'all') card.style.display = '';
+    else if (type === 'rolling') card.style.display = card.classList.contains('rolling') ? '' : 'none';
+    else card.style.display = card.dataset.type === type ? '' : 'none';
+  });
+
+  document.querySelectorAll('.month-col').forEach(col => {
+    const visible = [...col.querySelectorAll('.grant-card')].some(c => c.style.display !== 'none');
+    col.style.display = visible ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
